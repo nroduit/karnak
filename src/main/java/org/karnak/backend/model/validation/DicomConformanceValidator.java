@@ -735,7 +735,13 @@ public class DicomConformanceValidator {
 	 */
 	private void checkPixelGeometry(Attributes attrs, List<ConformanceFinding> findings) {
 		int[] aspect = readInts(attrs, Tag.PixelAspectRatio);
-		if (aspect != null && aspect.length == 2 && aspect[0] == aspect[1]) {
+		if (aspect != null && aspect.length == 2 && (aspect[0] <= 0 || aspect[1] <= 0)) {
+			// A ratio of vertical to horizontal pixel size needs two positive values
+			findings.add(new ConformanceFinding(TagUtils.toString(Tag.PixelAspectRatio), "Pixel Aspect Ratio", null,
+					Severity.ERROR, CheckKind.PIXEL_GEOMETRY, "two positive integers (vertical\\horizontal)",
+					aspect[0] + "\\" + aspect[1]));
+		}
+		else if (aspect != null && aspect.length == 2 && aspect[0] == aspect[1]) {
 			findings.add(new ConformanceFinding(TagUtils.toString(Tag.PixelAspectRatio), "Pixel Aspect Ratio", null,
 					Severity.ERROR, CheckKind.PIXEL_GEOMETRY, "absent when the ratio is 1:1 (the implied default)",
 					aspect[0] + "\\" + aspect[1]));

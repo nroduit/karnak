@@ -88,6 +88,16 @@ class SemanticConformanceChecksTest {
 	}
 
 	@Test
+	void zero_pixel_aspect_ratio_is_an_error_not_a_one_to_one_ratio() {
+		var dcm = minimalCt();
+		dcm.setInt(Tag.PixelAspectRatio, VR.IS, 0, 0);
+
+		var finding = firstOf(validate(dcm), CheckKind.PIXEL_GEOMETRY);
+		assertEquals(Severity.ERROR, finding.severity());
+		assertEquals("two positive integers (vertical\\horizontal)", finding.expected());
+	}
+
+	@Test
 	void pixel_spacing_differing_from_imager_spacing_without_calibration_type_is_flagged() {
 		var dcm = minimalCt();
 		dcm.setDouble(Tag.PixelSpacing, VR.DS, 0.4, 0.4);
