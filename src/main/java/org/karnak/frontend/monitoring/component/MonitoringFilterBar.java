@@ -80,7 +80,9 @@ public class MonitoringFilterBar extends HorizontalLayout {
 
 		for (DatePicker picker : List.of(fromPicker, toPicker)) {
 			picker.setClearButtonVisible(true);
-			picker.setWidth("10em");
+			// Room for a full date beside the clear and calendar buttons: at 10em it
+			// overflowed and, after typing, the input stayed scrolled past its start
+			picker.setWidth("12em");
 			picker.addValueChangeListener(event -> onRangeEdited());
 		}
 
