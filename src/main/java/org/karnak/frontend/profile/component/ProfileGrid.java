@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.data.provider.SortDirection;
 import java.util.List;
 import org.karnak.backend.data.entity.ProfileEntity;
+import org.karnak.backend.data.entity.ProjectEntity;
 import org.karnak.frontend.util.CollatorUtils;
 import org.karnak.frontend.util.GroupTreeGrid;
 import org.weasis.core.util.annotations.Generated;
@@ -29,8 +30,14 @@ public class ProfileGrid extends GroupTreeGrid<ProfileEntity> {
 		addItemTextColumn("Version", ProfileEntity::getVersion, CollatorUtils.comparing(ProfileEntity::getVersion))
 			.setFlexGrow(0)
 			.setWidth("5em");
+		addItemUsageColumn("Used by", ProfileGrid::projectNames, "project", "projects");
 
 		sort(List.of(new GridSortOrder<>(nameColumn, SortDirection.ASCENDING)));
+	}
+
+	private static List<String> projectNames(ProfileEntity profile) {
+		List<ProjectEntity> projects = profile.getProjectEntities();
+		return projects == null ? List.of() : projects.stream().map(ProjectEntity::getName).sorted().toList();
 	}
 
 	public void selectRow(ProfileEntity row) {

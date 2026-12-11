@@ -10,6 +10,8 @@
 package org.karnak.frontend.util;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.badge.Badge;
+import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -21,6 +23,7 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.treegrid.TreeGrid;
 import com.vaadin.flow.data.provider.hierarchy.HierarchicalDataProvider.HierarchyFormat;
@@ -218,6 +221,38 @@ public abstract class GroupTreeGrid<T> extends TreeGrid<GroupTreeNode<T>> {
 			.setHeader(header)
 			.setSortable(true)
 			.setComparator(nodeComparator(itemComparator));
+	}
+
+	/**
+	 * Add a narrow "used by" column: a badge with the number of usages of the item (e.g.
+	 * "2 projects") and a tooltip listing them, or "Unused" when the list is empty. Blank
+	 * for group rows; sorts by usage count.
+	 * @param usages one label per usage of the item, from data already loaded with it
+	 * @param singular noun for one usage
+	 * @param plural noun for several usages
+	 */
+	protected Grid.Column<GroupTreeNode<T>> addItemUsageColumn(String header,
+			SerializableFunction<T, List<String>> usages, String singular, String plural) {
+		return addComponentColumn(node -> node instanceof ItemNode<T> itemNode
+				? usageBadge(usages.apply(itemNode.item()), singular, plural) : new Span())
+			.setHeader(header)
+			.setSortable(true)
+			.setComparator(nodeComparator(Comparator.comparingInt(item -> usages.apply(item).size())))
+			.setFlexGrow(0)
+			.setAutoWidth(true);
+	}
+
+	private static Component usageBadge(List<String> usages, String singular, String plural) {
+		Badge badge = new Badge();
+		badge.addThemeVariants(BadgeVariant.SMALL);
+		if (usages.isEmpty()) {
+			badge.setText("Unused");
+			badge.addThemeVariants(BadgeVariant.CONTRAST);
+			return badge;
+		}
+		badge.setText(usages.size() + " " + (usages.size() == 1 ? singular : plural));
+		Tooltip.forComponent(badge).setText(String.join("\n", usages));
+		return badge;
 	}
 
 	/**
