@@ -18,17 +18,17 @@
     <enforcer.jdk-version>[${java.version},)</enforcer.jdk-version>
     <enforcer.maven-version>[3.3.0,)</enforcer.maven-version>
 
-    <springframework.version>4.1.2</springframework.version>
+    <springframework.version>4.2.0</springframework.version>
     <springdoc.version>1.8.0</springdoc.version>
-    <vaadin.version>25.3.4</vaadin.version>
+    <vaadin.version>25.3.7</vaadin.version>
     <org.json.version>20260814</org.json.version>
     <opencsv.version>5.12.0</opencsv.version>
 
-    <weasis-dicom-tools.version>5.35.2</weasis-dicom-tools.version>
+    <weasis-dicom-tools.version>5.35.2.7</weasis-dicom-tools.version>
     <weasis.opencv.native.version>5.0.0-dcm</weasis.opencv.native.version>
 
     <h2.version>2.5.252</h2.version>
-    <mockito.version>5.24.0</mockito.version>
+    <mockito.version>5.25.0</mockito.version>
     <swagger.version>3.0.0</swagger.version>
 
     <sonar.organization>nroduit-github</sonar.organization>
@@ -161,7 +161,7 @@
         <plugin>
           <groupId>org.codehaus.mojo</groupId>
           <artifactId>build-helper-maven-plugin</artifactId>
-          <version>3.6.2</version>
+          <version>3.9.0</version>
         </plugin>
         <plugin>
           <groupId>org.jacoco</groupId>
@@ -282,7 +282,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.10.4</version>
+        <version>3.12.0</version>
         <configuration>
           <!-- define a language-specific format -->
           <java>
@@ -535,7 +535,7 @@
     <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
-      <version>33.7.2-jre</version>
+      <version>33.8.0-jre</version>
     </dependency>
 
     <dependency>
@@ -895,7 +895,7 @@
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>exec-maven-plugin</artifactId>
-            <version>3.6.4</version>
+            <version>3.8.0</version>
             <executions>
               <execution>
                 <id>run-portable-package-script</id>
