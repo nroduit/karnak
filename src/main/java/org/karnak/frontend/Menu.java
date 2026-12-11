@@ -28,7 +28,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.jspecify.annotations.NullUnmarked;
 import org.karnak.backend.util.SecurityUtil;
-import org.karnak.frontend.util.ToggleButtonTheme;
+import org.karnak.frontend.util.ThemeSwitch;
 import org.weasis.core.util.annotations.Generated;
 
 @Generated()
@@ -65,8 +65,8 @@ public class Menu extends FlexLayout {
 		add(tabs);
 
 		// theme
-		ToggleButtonTheme toggleButtonTheme = new ToggleButtonTheme();
-		VerticalLayout themeLayout = new VerticalLayout(toggleButtonTheme);
+		ThemeSwitch themeSwitch = new ThemeSwitch();
+		VerticalLayout themeLayout = new VerticalLayout(themeSwitch);
 		themeLayout.getElement().getStyle().set("align-items", "center");
 		add(themeLayout);
 

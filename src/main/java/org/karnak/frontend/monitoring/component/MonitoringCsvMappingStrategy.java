@@ -31,6 +31,7 @@ public class MonitoringCsvMappingStrategy<T> extends ColumnPositionMappingStrate
 	}
 
 	@Override
+	@SuppressWarnings("unchecked")
 	public String[] generateHeader(T bean) throws CsvRequiredFieldEmptyException {
 		setType((Class<? extends T>) bean.getClass());
 		super.generateHeader(bean);

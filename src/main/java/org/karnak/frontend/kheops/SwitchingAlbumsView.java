@@ -41,7 +41,7 @@ public class SwitchingAlbumsView extends CustomField<List<KheopsAlbumsEntity>> {
 	public SwitchingAlbumsView() {
 		setWidthFull();
 		gridSwitchingAlbums = new GridSwitchingAlbums();
-		dataProviderSwitchingAlbums = (ListDataProvider<KheopsAlbumsEntity>) gridSwitchingAlbums.getDataProvider();
+		dataProviderSwitchingAlbums = gridSwitchingAlbums.getAlbumsDataProvider();
 		newSwitchingAlbum = new NewSwitchingAlbum();
 		newSwitchingAlbumBinder = newSwitchingAlbum.getBinder();
 		kheopsAlbumsEntityList = new ArrayList<>();

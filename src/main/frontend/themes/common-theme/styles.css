@@ -125,10 +125,6 @@
   .login-screen {
     flex-direction: column;
   }
-
-  .login-information {
-    display: block;
-  }
 }
 
 label[disabled] {
@@ -148,10 +144,6 @@ label[disabled] {
   flex-shrink: 0;
   background: var(--aura-background-color);
   box-shadow: var(--overlay-box-shadow);
-}
-
-.menu-header {
-  padding: 11px 16px;
 }
 
 .menu-bar vaadin-tabs {
@@ -175,18 +167,6 @@ label[disabled] {
 
 .menu-button {
   display: none;
-}
-
-.forwardnode-form {
-  height: 100%;
-  width: 300%;
-  background: var(--aura-background-color);
-}
-
-.inputsourcenode-form {
-  height: 100%;
-  width: 250%;
-  background: var(--aura-background-color);
 }
 
 /* On narrow screens, move the side bar to the top,
@@ -226,51 +206,5 @@ label[disabled] {
 
   .menu-button {
     display: block;
-  }
-
-  .forwardnode-form {
-    height: calc(100% - var(--top-bar-height));
-  }
-
-  .destination-form {
-    height: calc(100% - var(--top-bar-height));
-  }
-
-  .sourcenode-form {
-    height: calc(100% - var(--top-bar-height));
-  }
-
-  .inputsourcenode-form {
-    height: calc(100% - var(--top-bar-height));
-  }
-}
-
-@media (max-width: 550px) {
-  .forwardnode-form {
-    width: 100%;
-
-    /* Prevent text-fields from overflowing on narrow screens */
-    --vaadin-text-field-default-width: 6em;
-  }
-
-  .destination-form {
-    width: 100%;
-
-    /* Prevent text-fields from overflowing on narrow screens */
-    --vaadin-text-field-default-width: 6em;
-  }
-
-  .sourcenode-form {
-    width: 100%;
-
-    /* Prevent text-fields from overflowing on narrow screens */
-    --vaadin-text-field-default-width: 6em;
-  }
-
-  .inputsourcenode-form {
-    width: 100%;
-
-    /* Prevent text-fields from overflowing on narrow screens */
-    --vaadin-text-field-default-width: 6em;
   }
 }

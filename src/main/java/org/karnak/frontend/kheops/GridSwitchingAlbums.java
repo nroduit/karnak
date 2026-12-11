@@ -41,8 +41,8 @@ public class GridSwitchingAlbums extends Grid<KheopsAlbumsEntity> {
 	public GridSwitchingAlbums() {
 		setWidthFull();
 
-		setItems(new ArrayList<>());
-		dataProvider = (ListDataProvider<KheopsAlbumsEntity>) getDataProvider();
+		dataProvider = new ListDataProvider<>(new ArrayList<>());
+		setItems(dataProvider);
 
 		TextFieldsBindSwitchingAlbum textFieldsBindSwitchingAlbum = new TextFieldsBindSwitchingAlbum();
 		binder = textFieldsBindSwitchingAlbum.getBinder();
@@ -141,6 +141,11 @@ public class GridSwitchingAlbums extends Grid<KheopsAlbumsEntity> {
 
 	public void refresh(KheopsAlbumsEntity data) {
 		getDataCommunicator().refresh(data);
+	}
+
+	/** The in-memory provider backing this grid. */
+	public ListDataProvider<KheopsAlbumsEntity> getAlbumsDataProvider() {
+		return dataProvider;
 	}
 
 }

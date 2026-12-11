@@ -10,7 +10,6 @@
 package org.karnak.backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.when;
@@ -102,13 +101,14 @@ class TransferMonitoringServiceTest {
 	void should_retrieve_series_with_filter() {
 		TransferStatusFilter filter = new TransferStatusFilter();
 		filter.setStudyUid("studyUid");
-		when(seriesRepoMock.findAll(any(Specification.class)))
+		when(seriesRepoMock.findAll(Mockito.<Specification<TransferSeriesStatusEntity>>any()))
 			.thenReturn(Collections.singletonList(new TransferSeriesStatusEntity()));
 
 		List<TransferSeriesStatusEntity> result = transferMonitoringService.retrieveSeries(filter);
 
 		assertEquals(1, result.size());
-		Mockito.verify(seriesRepoMock, Mockito.times(1)).findAll(any(Specification.class));
+		Mockito.verify(seriesRepoMock, Mockito.times(1))
+			.findAll(Mockito.<Specification<TransferSeriesStatusEntity>>any());
 	}
 
 	@Test

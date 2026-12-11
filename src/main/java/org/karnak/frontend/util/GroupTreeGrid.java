@@ -23,6 +23,9 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.treegrid.TreeGrid;
+import com.vaadin.flow.data.provider.hierarchy.HierarchicalDataProvider.HierarchyFormat;
+import com.vaadin.flow.data.provider.hierarchy.TreeData;
+import com.vaadin.flow.data.provider.hierarchy.TreeDataProvider;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.function.SerializableFunction;
 import com.vaadin.flow.function.SerializablePredicate;
@@ -134,8 +137,12 @@ public abstract class GroupTreeGrid<T> extends TreeGrid<GroupTreeNode<T>> {
 				}
 			}
 
-			setItems(roots, node -> node instanceof GroupNode<?> groupNode
-					? childrenByGroupId.getOrDefault(groupNode.group().getId(), List.of()) : List.of());
+			// Explicit NESTED format: the setItems(roots, childProvider) shortcut is
+			// deprecated because it switches to FLATTENED in Vaadin 26.
+			TreeData<GroupTreeNode<T>> treeData = new TreeData<GroupTreeNode<T>>().addItems(roots,
+					node -> node instanceof GroupNode<?> groupNode
+							? childrenByGroupId.getOrDefault(groupNode.group().getId(), List.of()) : List.of());
+			setDataProvider(new TreeDataProvider<>(treeData, HierarchyFormat.NESTED));
 		}
 		finally {
 			suppressSelection = false;
@@ -168,7 +175,7 @@ public abstract class GroupTreeGrid<T> extends TreeGrid<GroupTreeNode<T>> {
 			if (group != null) {
 				GroupTreeNode<T> groupNode = nodesByKey.get("g:" + group.getId());
 				if (groupNode != null) {
-					expand(groupNode);
+					expand(List.of(groupNode));
 				}
 			}
 			select(node);

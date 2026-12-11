@@ -9,10 +9,8 @@
  */
 package org.karnak.frontend.monitoring.component;
 
-import com.vaadin.componentfactory.DateRange;
-import com.vaadin.componentfactory.EnhancedDateRangePicker;
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.dependency.CssImport;
+import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -20,6 +18,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.List;
 
 import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
@@ -27,21 +26,12 @@ import org.karnak.backend.enums.TransferStatusType;
 import org.weasis.core.util.annotations.Generated;
 
 /**
- * Filter toolbar for the monitoring view: a single-calendar
- * {@link EnhancedDateRangePicker} for custom (day-granular) ranges plus quick presets
- * that keep hour-level precision (Last hour / 24h …), a status selector and the
- * study/series/SOP text filters. All controls feed the same {@link TransferStatusFilter};
- * any change triggers the supplied {@code onChange} callback so the tree and the
- * dashboard reload.
+ * Filter toolbar for the monitoring view: a pair of From/To date pickers for custom
+ * (day-granular) ranges plus quick presets that keep hour-level precision (Last hour /
+ * 24h …), a status selector and the study/series/SOP text filters. All controls feed the
+ * same {@link TransferStatusFilter}; any change triggers the supplied {@code onChange}
+ * callback so the tree and the dashboard reload.
  */
-// The EnhancedDateRangePicker add-on ships only a Lumo theme. Under Aura (which
-// defines no --lumo-* variables) it renders unstyled, so we supply the --lumo-*
-// tokens it needs plus Lumo's icon font. See lumo-compat.css. The picker also
-// positions its calendar toggle assuming Lumo's positioned input container, so a
-// shadow-DOM fix (themeFor) keeps that toggle inside the field under Aura.
-@CssImport("@vaadin/vaadin-lumo-styles/src/props/icons.css")
-@CssImport("./themes/common-theme/lumo-compat.css")
-@CssImport(value = "./themes/common-theme/components/vcf-date-range-picker.css", themeFor = "vcf-date-range-picker")
 @Generated()
 public class MonitoringFilterBar extends HorizontalLayout {
 
@@ -71,7 +61,9 @@ public class MonitoringFilterBar extends HorizontalLayout {
 
 	private final ComboBox<RangePreset> presetComboBox = new ComboBox<>("Range");
 
-	private final EnhancedDateRangePicker rangePicker = new EnhancedDateRangePicker("Custom range");
+	private final DatePicker fromPicker = new DatePicker("From");
+
+	private final DatePicker toPicker = new DatePicker("To");
 
 	private boolean updating;
 
@@ -86,8 +78,11 @@ public class MonitoringFilterBar extends HorizontalLayout {
 			}
 		});
 
-		rangePicker.setClearButtonVisible(true);
-		rangePicker.addValueChangeListener(event -> onRangeEdited());
+		for (DatePicker picker : List.of(fromPicker, toPicker)) {
+			picker.setClearButtonVisible(true);
+			picker.setWidth("10em");
+			picker.addValueChangeListener(event -> onRangeEdited());
+		}
 
 		ComboBox<TransferStatusType> statusComboBox = new ComboBox<>("Status");
 		statusComboBox.setItems(TransferStatusType.values());
@@ -106,8 +101,8 @@ public class MonitoringFilterBar extends HorizontalLayout {
 		setAlignItems(Alignment.BASELINE);
 		setSpacing(true);
 		setWidthFull();
-		add(presetComboBox, rangePicker, statusComboBox, studyUidField, serieUidField);
-		// Let the UID filters take the space freed by the compact range picker
+		add(presetComboBox, fromPicker, toPicker, statusComboBox, studyUidField, serieUidField);
+		// Let the UID filters take the remaining width
 		setFlexGrow(1, studyUidField, serieUidField);
 
 		// Default to recent activity
@@ -142,7 +137,17 @@ public class MonitoringFilterBar extends HorizontalLayout {
 		});
 	}
 
+	/**
+	 * Keep the range ordered: each calendar is bounded by the other date, and a reversed
+	 * range typed by hand is flagged invalid by the picker itself.
+	 */
+	private void syncLimits() {
+		toPicker.setMin(fromPicker.getValue());
+		fromPicker.setMax(toPicker.getValue());
+	}
+
 	private void onRangeEdited() {
+		syncLimits();
 		if (updating) {
 			return;
 		}
@@ -151,9 +156,12 @@ public class MonitoringFilterBar extends HorizontalLayout {
 		updating = true;
 		presetComboBox.setValue(RangePreset.CUSTOM);
 		updating = false;
-		DateRange range = rangePicker.getValue();
-		LocalDate start = range == null ? null : range.getStartDate();
-		LocalDate end = range == null ? null : range.getEndDate();
+		LocalDate start = fromPicker.getValue();
+		LocalDate end = toPicker.getValue();
+		if (start != null && end != null && start.isAfter(end)) {
+			// Reversed range: keep the previous query until the user fixes it
+			return;
+		}
 		filter.setStart(start == null ? null : start.atStartOfDay());
 		filter.setEnd(end == null ? null : end.atTime(LocalTime.MAX));
 		fireChange();
@@ -198,12 +206,13 @@ public class MonitoringFilterBar extends HorizontalLayout {
 			}
 		}
 		updating = true;
-		if (start == null || end == null) {
-			rangePicker.clear();
-		}
-		else {
-			rangePicker.setValue(new DateRange(start.toLocalDate(), end.toLocalDate()));
-		}
+		// Drop the cross limits first so the old range cannot flag the new one invalid,
+		// then set them for the new range (also when a date did not change)
+		toPicker.setMin(null);
+		fromPicker.setMax(null);
+		fromPicker.setValue(start == null ? null : start.toLocalDate());
+		toPicker.setValue(end == null ? null : end.toLocalDate());
+		syncLimits();
 		updating = false;
 		filter.setStart(start);
 		filter.setEnd(end);

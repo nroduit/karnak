@@ -9,17 +9,17 @@
  */
 package org.karnak.frontend.util;
 
-import com.vaadin.componentfactory.ToggleButton;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.checkbox.Switch;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import org.weasis.core.util.annotations.Generated;
 
 @Generated()
-public class ToggleButtonTheme extends HorizontalLayout {
+public class ThemeSwitch extends HorizontalLayout {
 
-	private final ToggleButton toggleButton;
+	private final Switch darkModeSwitch;
 
 	private static final String THEME_COLOR_KEY = "theme-variant";
 
@@ -29,10 +29,10 @@ public class ToggleButtonTheme extends HorizontalLayout {
 
 	private static final String LIGHT = "light";
 
-	public ToggleButtonTheme() {
+	public ThemeSwitch() {
 		Icon moonIcon = new Icon(VaadinIcon.MOON_O);
 		Icon sunIcon = new Icon(VaadinIcon.SUN_O);
-		toggleButton = new ToggleButton();
+		darkModeSwitch = new Switch();
 
 		// read local storage theme
 		UI.getCurrent()
@@ -40,20 +40,19 @@ public class ToggleButtonTheme extends HorizontalLayout {
 			.executeJs("return localStorage.getItem($0)", THEME_COLOR_KEY)
 			.then(String.class, themeColor -> {
 				if (DARK.equals(themeColor)) {
-					toggleButton.setValue(true);
+					darkModeSwitch.setValue(true);
 				}
 				else if (LIGHT.equals(themeColor)) {
-					toggleButton.setValue(false);
+					darkModeSwitch.setValue(false);
 				}
 			});
 
-		toggleButton.addValueChangeListener(toggleButtonBooleanComponentValueChangeEvent -> {
-			String colorScheme = Boolean.TRUE.equals(toggleButtonBooleanComponentValueChangeEvent.getValue()) ? DARK
-					: LIGHT;
+		darkModeSwitch.addValueChangeListener(event -> {
+			String colorScheme = Boolean.TRUE.equals(event.getValue()) ? DARK : LIGHT;
 			UI.getCurrent().getPage().executeJs("document.documentElement.style.colorScheme = $0", colorScheme);
 			UI.getCurrent().getPage().executeJs("localStorage.setItem($0, $1)", THEME_COLOR_KEY, colorScheme);
 		});
-		add(sunIcon, toggleButton, moonIcon);
+		add(sunIcon, darkModeSwitch, moonIcon);
 	}
 
 }

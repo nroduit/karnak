@@ -14,8 +14,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
-import com.vaadin.flow.data.provider.ListDataProvider;
-import java.util.Collection;
 import java.util.Objects;
 import org.jspecify.annotations.NullUnmarked;
 import org.karnak.backend.data.entity.ProjectEntity;
@@ -97,8 +95,8 @@ public class ProjectSecret extends Div {
 
 			// Check if valid are already existing
 			boolean valid = HMAC.validateKey(customValue);
-			Collection<SecretEntity> items = ((ListDataProvider) secretComboBox.getDataProvider()).getItems();
-			boolean alreadyExisting = valid && items.stream()
+			boolean alreadyExisting = valid && secretComboBox.getListDataView()
+				.getItems()
 				.map(secretEntity -> HMAC.showHexKey(HMAC.byteToHex(secretEntity.getSecretKey())))
 				.anyMatch(secretValue -> Objects.equals(secretValue, customValue));
 

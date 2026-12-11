@@ -204,7 +204,8 @@ public class ManageDicomNodesView extends AbstractView {
 		});
 		importUpload.setDropLabel(new Span("Drop a CSV file here"));
 		importUpload.setUploadButton(new Button("Import CSV", VaadinIcon.UPLOAD.create()));
-		importUpload.setAcceptedFileTypes(".csv", "text/csv");
+		importUpload.setAcceptedMimeTypes("text/csv");
+		importUpload.setAcceptedFileExtensions(".csv");
 		importUpload.setMaxFiles(1);
 
 		Anchor exportAnchor = new Anchor();

@@ -697,14 +697,24 @@ public class ForwardService {
 	}
 
 	/**
+	 * Additional masks set by the de-identification image API, or {@code null} when none
+	 * are configured.
+	 */
+	private static List<MaskArea> additionalMasks(AttributeEditorContext context) {
+		if (context.getProperties().get(Profile.ADDITIONAL_MASK_AREAS_KEY) instanceof List<?> masks) {
+			return masks.stream().filter(MaskArea.class::isInstance).map(MaskArea.class::cast).toList();
+		}
+		return null;
+	}
+
+	/**
 	 * Whether a mask or a defacing operation is configured for this instance, i.e.
 	 * whether its pixels are going to be decoded and re-encoded.
 	 */
 	private static boolean hasImageTransformation(AttributeEditorContext context) {
 		MaskArea m = context.getMaskArea();
 		boolean defacing = LangUtil.emptyToFalse(context.getProperties().getProperty(Defacer.APPLY_DEFACING));
-		List<MaskArea> additionalMasks = (List<MaskArea>) context.getProperties()
-			.get(Profile.ADDITIONAL_MASK_AREAS_KEY);
+		List<MaskArea> additionalMasks = additionalMasks(context);
 		return m != null || defacing || (additionalMasks != null && !additionalMasks.isEmpty());
 	}
 
@@ -726,8 +736,7 @@ public class ForwardService {
 
 		// Retrieve additional masks (from the de-identification image API)
 		// Each additional MaskArea can have a different color.
-		List<MaskArea> additionalMasks = (List<MaskArea>) context.getProperties()
-			.get(Profile.ADDITIONAL_MASK_AREAS_KEY);
+		List<MaskArea> additionalMasks = additionalMasks(context);
 
 		if (hasImageTransformation(context)) {
 			Editable<PlanarImage> editablePlanarImage = buildEditablePlanarImage(attributes, m, additionalMasks,

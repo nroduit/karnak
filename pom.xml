@@ -43,7 +43,7 @@
 
     <bash.executable>bash</bash.executable>
     <!-- Tests require the native library and can only be run on Linux, Windows and macOS-->
-    <argLine>-Djava.library.path=${project.build.outputDirectory}/lib/${os-name}-${cpu-name}</argLine>
+    <argLine>-Djava.library.path=${project.build.outputDirectory}/lib/${os-name}-${cpu-name} --enable-native-access=ALL-UNNAMED</argLine>
 
     <!-- JUnit tag filtering. By default the slow "performance" tests are skipped; run them
          with -Pperformance. -->
@@ -71,10 +71,6 @@
         <enabled>false</enabled>
       </snapshots>
       <url>https://repo.maven.apache.org/maven2</url>
-    </repository>
-    <repository>
-      <id>vaadin-addons</id>
-      <url>https://maven.vaadin.com/vaadin-addons</url>
     </repository>
     <repository>
       <id>mvn-repo-master</id>
@@ -120,6 +116,10 @@
                 <!-- Implementation-Version feeds spring.application.version and the documentation links -->
                 <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
               </manifest>
+              <manifestEntries>
+                <!-- OpenCV is loaded with System.loadLibrary: allow it for java -jar (Docker) -->
+                <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
+              </manifestEntries>
             </archive>
           </configuration>
         </plugin>
@@ -243,6 +243,7 @@
         <configuration>
           <jvmArguments>
             -Djava.library.path="${java.io.tmpdir}/dicom-opencv-${weasis.opencv.native.version}"
+            --enable-native-access=ALL-UNNAMED
           </jvmArguments>
           <!-- Clean build and startup time for Vaadin apps sometimes may exceed the default Spring Boot's 30sec timeout.  -->
           <layers>
@@ -584,18 +585,6 @@
       <optional>true</optional>
     </dependency>
 
-    <!-- Vaadin - Addons -->
-    <dependency>
-      <artifactId>togglebutton</artifactId>
-      <groupId>com.vaadin.componentfactory</groupId>
-      <version>4.2.0</version>
-    </dependency>
-    <!-- Single-calendar date-range picker for the monitoring filter (Vaadin 25, Apache-2.0) -->
-    <dependency>
-      <groupId>com.vaadin.componentfactory</groupId>
-      <artifactId>vcf-date-range-picker</artifactId>
-      <version>6.0.0</version>
-    </dependency>
 
     <!--	Jackson -->
     <dependency>
@@ -658,11 +647,6 @@
       <version>${h2.version}</version>
     </dependency>
 
-    <dependency>
-      <groupId>org.vaadin.artur</groupId>
-      <artifactId>spring-data-provider</artifactId>
-      <version>2.1.0</version>
-    </dependency>
   </dependencies>
 
   <profiles>
