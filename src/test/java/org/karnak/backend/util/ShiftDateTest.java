@@ -14,13 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.time.DateTimeException;
 import java.util.List;
+import java.util.TimeZone;
 import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.data.VR;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator.ReplaceUnderscores;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.karnak.backend.data.entity.ArgumentEntity;
 
 @DisplayNameGeneration(ReplaceUnderscores.class)
@@ -104,6 +109,100 @@ class ShiftDateTest {
 		List<ArgumentEntity> args = List.of(new ArgumentEntity("days", "5"));
 
 		assertThrows(IllegalArgumentException.class, () -> ShiftDate.verifyShiftArguments(args));
+	}
+
+	private static Attributes single(int tag, VR vr, String value) {
+		Attributes dcm = new Attributes();
+		dcm.setString(tag, vr, value);
+		return dcm;
+	}
+
+	private static String zeroTime(int tag, VR vr, String value, int days) {
+		return ShiftDate.shiftValueZeroTime(single(tag, vr, value), tag, days);
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "20200310123456.123456, 20200307000000", "20200310235959, 20200307000000",
+			"20200310000000, 20200307000000", "202003101234, 20200307000000", "2020031012, 20200307000000",
+			"20200310, 20200307000000", "20200310123456+0100, 20200307000000", "20200310123456.5-0500, 20200307000000",
+			"20200310-0500, 20200307000000" })
+	void zero_time_keeps_only_the_shifted_date_of_a_date_time(String value, String expected) {
+		assertEquals(expected, zeroTime(Tag.AcquisitionDateTime, VR.DT, value, 3));
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "20200301, 1, 20200229", "20210301, 1, 20210228", "20200101, 1, 20191231", "20191231, -1, 20200101",
+			"20200110, 0, 20200110" })
+	void zero_time_gives_a_date_time_the_same_date_as_a_date(String date, int days, String expected) {
+		assertEquals(expected, zeroTime(Tag.StudyDate, VR.DA, date, days));
+		assertEquals(expected + "000000", zeroTime(Tag.AcquisitionDateTime, VR.DT, date + "000500", days));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "UTC", "Pacific/Kiritimati", "Etc/GMT+12" })
+	void zero_time_takes_the_date_as_written_in_any_time_zone(String zone) {
+		TimeZone initial = TimeZone.getDefault();
+		try {
+			TimeZone.setDefault(TimeZone.getTimeZone(zone));
+
+			assertEquals("20191231000000", zeroTime(Tag.AcquisitionDateTime, VR.DT, "20200101003000+1400", 1));
+			assertEquals("20191231000000", zeroTime(Tag.AcquisitionDateTime, VR.DT, "20200101233000-1200", 1));
+		}
+		finally {
+			TimeZone.setDefault(initial);
+		}
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "120000", "235959.999999", "0930", "07", "000000" })
+	void zero_time_sets_a_time_to_midnight(String value) {
+		assertEquals("000000", zeroTime(Tag.StudyTime, VR.TM, value, 3));
+	}
+
+	@Test
+	void zero_time_shifts_an_age_like_shift_does() {
+		assertEquals("031Y", zeroTime(Tag.PatientAge, VR.AS, "030Y", 365));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "2020", "202003", "2020031", "2020-0500", "202003+0100", "2020.03.10", "20201341120000",
+			"20200232", "unknown" })
+	void zero_time_rejects_a_date_time_without_a_complete_valid_date(String value) {
+		Attributes dcm = single(Tag.AcquisitionDateTime, VR.DT, value);
+
+		assertThrows(DateTimeException.class, () -> ShiftDate.shiftValueZeroTime(dcm, Tag.AcquisitionDateTime, 3));
+	}
+
+	@Test
+	void zero_time_returns_null_without_a_value_or_for_another_vr() {
+		assertNull(ShiftDate.shiftValueZeroTime(new Attributes(), Tag.StudyDate, 3));
+		assertNull(ShiftDate.shiftValueZeroTime(single(Tag.PatientName, VR.PN, "Doe^John"), Tag.PatientName, 3));
+	}
+
+	@Test
+	void shift_zero_time_only_needs_the_days_argument() {
+		Attributes dcm = single(Tag.AcquisitionDateTime, VR.DT, "20200110000010");
+
+		assertEquals("20200105000000",
+				ShiftDate.shiftZeroTime(dcm, Tag.AcquisitionDateTime, List.of(new ArgumentEntity("days", "5"))));
+		// seconds, accepted so that a shift element only needs its option renamed, has no
+		// effect: it must not move the date back a day
+		assertEquals("20200105000000", ShiftDate.shiftZeroTime(dcm, Tag.AcquisitionDateTime, shiftArgs("5", "3600")));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "", " ", "five", "1.5", "12345678901" })
+	void verify_zero_time_arguments_rejects_days_that_are_not_an_integer(String days) {
+		List<ArgumentEntity> args = List.of(new ArgumentEntity("days", days));
+
+		assertThrows(IllegalArgumentException.class, () -> ShiftDate.verifyZeroTimeArguments(args));
+	}
+
+	@Test
+	void verify_zero_time_arguments_rejects_missing_days() {
+		List<ArgumentEntity> args = List.of(new ArgumentEntity("seconds", "5"));
+
+		assertThrows(IllegalArgumentException.class, () -> ShiftDate.verifyZeroTimeArguments(args));
 	}
 
 }
