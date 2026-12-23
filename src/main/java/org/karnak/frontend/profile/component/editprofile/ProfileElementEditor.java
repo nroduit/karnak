@@ -47,7 +47,8 @@ public class ProfileElementEditor extends Dialog {
 			ProfileItemType.CLEAN_PIXEL_DATA, ProfileItemType.DEFACING, ProfileItemType.ADD_TAG,
 			ProfileItemType.ACTION_PRIVATETAGS);
 
-	private static final List<String> DATE_OPTIONS = List.of("shift", "shift_range", "shift_by_tag", "date_format");
+	private static final List<String> DATE_OPTIONS = List.of("shift", "shift_zero_time", "shift_range",
+			"shift_range_zero_time", "shift_by_tag", "date_format");
 
 	private final transient ProfilePipeService profilePipeService;
 
@@ -270,6 +271,11 @@ public class ProfileElementEditor extends Dialog {
 				addIntArg("max_seconds", "Max seconds", existing);
 				addIntArg("max_days", "Max days", existing);
 				addIntArg("min_seconds", "Min seconds (optional)", existing);
+				addIntArg("min_days", "Min days (optional)", existing);
+			}
+			case "shift_zero_time" -> addIntArg("days", "Days", existing);
+			case "shift_range_zero_time" -> {
+				addIntArg("max_days", "Max days", existing);
 				addIntArg("min_days", "Min days (optional)", existing);
 			}
 			case "shift_by_tag" -> {

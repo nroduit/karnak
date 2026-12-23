@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.dcm4che3.data.Attributes;
 import org.dcm4che3.data.Sequence;
 import org.dcm4che3.data.Tag;
@@ -814,6 +815,39 @@ class ProfileTest {
 		// The patient age is voluntarily incorrect, should be replaced by the computed
 		// value i.e. 016Y
 		assertEquals("016Y", dataset1.getString(Tag.PatientAge));
+	}
+
+	@Test
+	void shiftZeroTimeAlsoAppliesToDatesNestedInSequences() {
+		final Attributes dataset = new Attributes();
+		dataset.setString(Tag.StudyDate, VR.DA, "20200110");
+		dataset.setString(Tag.StudyTime, VR.TM, "134501.5");
+		dataset.setString(Tag.AcquisitionDateTime, VR.DT, "20200110134501.500000+0100");
+		dataset.setString(Tag.Modality, VR.CS, "MR");
+		final Sequence frames = dataset.newSequence(Tag.PerFrameFunctionalGroupsSequence, 1);
+		final Attributes frame = new Attributes();
+		final Sequence contents = frame.newSequence(Tag.FrameContentSequence, 1);
+		final Attributes content = new Attributes();
+		content.setString(Tag.FrameAcquisitionDateTime, VR.DT, "20200110134502");
+		content.setString(Tag.FrameReferenceDateTime, VR.DT, "20200110000000");
+		contents.add(content);
+		frames.add(frame);
+
+		final ProfileEntity profileEntity = new ProfileEntity("TEST", "1.0", "1.0", "DPA");
+		final ProfileElementEntity dates = new ProfileElementEntity("Shift dates, zero times", "action.on.dates", null,
+				null, "shift_zero_time", List.of(new ArgumentEntity("days", "10")), 0, profileEntity);
+		profileEntity.addProfilePipe(dates);
+
+		new Profile(profileEntity).applyAction(dataset, new Attributes(dataset), defaultHMAC, null, null, null);
+
+		assertEquals("20191231", dataset.getString(Tag.StudyDate));
+		assertEquals("000000", dataset.getString(Tag.StudyTime));
+		assertEquals("20191231000000", dataset.getString(Tag.AcquisitionDateTime));
+		assertEquals("MR", dataset.getString(Tag.Modality));
+		final Attributes shifted = dataset.getNestedDataset(Tag.PerFrameFunctionalGroupsSequence)
+			.getNestedDataset(Tag.FrameContentSequence);
+		assertEquals("20191231000000", shifted.getString(Tag.FrameAcquisitionDateTime));
+		assertEquals("20191231000000", shifted.getString(Tag.FrameReferenceDateTime));
 	}
 
 }

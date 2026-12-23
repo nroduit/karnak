@@ -9,6 +9,7 @@
  */
 package org.karnak.backend.model.profiles;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -80,6 +81,20 @@ class ActionDatesTest {
 			new ActionDates(element("shift_by_tag", new ArrayList<>()));
 		}
 
+		@Test
+		void accepts_the_zero_time_options() throws ProfileException {
+			new ActionDates(element("shift_zero_time", List.of(new ArgumentEntity("days", "30"))));
+			new ActionDates(element("shift_range_zero_time", List.of(new ArgumentEntity("max_days", "365"))));
+		}
+
+		@Test
+		void rejects_a_zero_time_option_without_its_days() {
+			assertThrows(IllegalArgumentException.class,
+					() -> new ActionDates(element("shift_zero_time", new ArrayList<>())));
+			assertThrows(IllegalArgumentException.class,
+					() -> new ActionDates(element("shift_range_zero_time", new ArrayList<>())));
+		}
+
 	}
 
 	@Nested
@@ -93,6 +108,19 @@ class ActionDatesTest {
 			var action = profile.getAction(dcm, dcm, Tag.StudyDate, HMAC_KEY);
 
 			assertInstanceOf(Replace.class, action);
+		}
+
+		@Test
+		void zero_time_replaces_a_date_time_with_its_shifted_date_at_midnight() throws ProfileException {
+			ActionDates profile = new ActionDates(
+					element("shift_zero_time", List.of(new ArgumentEntity("days", "30"))));
+			Attributes dcm = new Attributes();
+			dcm.setString(Tag.AcquisitionDateTime, VR.DT, "20200131154500.123");
+
+			var action = profile.getAction(dcm, dcm, Tag.AcquisitionDateTime, HMAC_KEY);
+			action.execute(dcm, Tag.AcquisitionDateTime, HMAC_KEY);
+
+			assertEquals("20200101000000", dcm.getString(Tag.AcquisitionDateTime));
 		}
 
 		@Test

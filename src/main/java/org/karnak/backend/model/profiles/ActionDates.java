@@ -50,16 +50,19 @@ public class ActionDates extends AbstractProfileItem {
 	public void profileValidation() throws ProfileException {
 		if (option == null) {
 			throw new ProfileException("Cannot build the profile " + codeName
-					+ " : An option must be given. Option available: [shift, shift_range, shift_by_tag, shift_from_api, date_format]");
+					+ " : An option must be given. Option available: [shift, shift_zero_time, shift_range, shift_range_zero_time, shift_by_tag, shift_from_api, date_format]");
 		}
 		switch (option) {
 			case "shift" -> ShiftDate.verifyShiftArguments(argumentEntities);
+			case "shift_zero_time" -> ShiftDate.verifyZeroTimeArguments(argumentEntities);
 			case "shift_range" -> ShiftRangeDate.verifyShiftArguments(argumentEntities);
+			case "shift_range_zero_time" -> ShiftRangeDate.verifyZeroTimeArguments(argumentEntities);
 			case "shift_by_tag" -> ShiftByTagDate.verifyShiftArguments(argumentEntities);
 			case "shift_from_api" -> ShiftApiDate.verifyShiftArguments(argumentEntities);
 			case "date_format" -> DateFormat.verifyPatternArguments(argumentEntities);
 			default -> throw new ProfileException("Cannot build the profile " + codeName + " with the option given "
-					+ option + " : Option available (shift, shift_range, shift_by_tag, shift_from_api, date_format)");
+					+ option
+					+ " : Option available (shift, shift_zero_time, shift_range, shift_range_zero_time, shift_by_tag, shift_from_api, date_format)");
 		}
 
 		validateTagPaths();
@@ -124,7 +127,9 @@ public class ActionDates extends AbstractProfileItem {
 			throws DateTimeException {
 		return switch (option) {
 			case "shift" -> ShiftDate.shift(dcm, tag, argumentEntities);
+			case "shift_zero_time" -> ShiftDate.shiftZeroTime(dcm, tag, argumentEntities);
 			case "shift_range" -> ShiftRangeDate.shift(dcm, tag, argumentEntities, hmac);
+			case "shift_range_zero_time" -> ShiftRangeDate.shiftZeroTime(dcm, tag, argumentEntities, hmac);
 			case "shift_by_tag" -> ShiftByTagDate.shift(dcm, original, tag, argumentEntities);
 			case "shift_from_api" -> ShiftApiDate.shift(dcm, original, tag, argumentEntities);
 			case "date_format" -> DateFormat.format(dcm, tag, argumentEntities);

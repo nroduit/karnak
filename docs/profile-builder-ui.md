@@ -108,8 +108,8 @@ Per-type inspector contents:
   excluded tags, optional condition.
 - **Replace UIDs** — Action selector (New UID `U` · Remove `X` · Replace null `Z`),
   tags.
-- **Action on dates** — Date strategy (shift · shift range · shift by tag ·
-  date format) driving a dynamic argument sub-form (e.g. *days/seconds*, *range
+- **Action on dates** — Date strategy (shift · shift zero time · shift range ·
+  shift range zero time · shift by tag · date format) driving a dynamic argument sub-form (e.g. *days/seconds*, *range
   bounds*, *reference tag*, *format pattern*), optional tags.
 - **Add tag** — single tag + value, with VR-aware value hint.
 - **Basic DICOM / Clean Pixel Data / Defacing** — no options; show an explanatory
