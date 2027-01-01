@@ -18,16 +18,16 @@
     <enforcer.jdk-version>[${java.version},)</enforcer.jdk-version>
     <enforcer.maven-version>[3.3.0,)</enforcer.maven-version>
 
-    <springframework.version>4.2.0</springframework.version>
+    <springframework.version>4.2.1</springframework.version>
     <springdoc.version>1.8.0</springdoc.version>
-    <vaadin.version>25.3.7</vaadin.version>
-    <org.json.version>20260814</org.json.version>
+    <vaadin.version>25.4.1</vaadin.version>
+    <org.json.version>20261213</org.json.version>
     <opencsv.version>5.12.0</opencsv.version>
 
-    <weasis-dicom-tools.version>5.35.2.7</weasis-dicom-tools.version>
+    <weasis-dicom-tools.version>5.35.2.8</weasis-dicom-tools.version>
     <weasis.opencv.native.version>5.1.0-dcm</weasis.opencv.native.version>
 
-    <h2.version>2.5.252</h2.version>
+    <h2.version>2.6.260</h2.version>
     <mockito.version>5.25.0</mockito.version>
     <swagger.version>3.0.0</swagger.version>
 
@@ -136,17 +136,17 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>3.7.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-source-plugin</artifactId>
-          <version>3.4.0</version>
+          <version>3.5.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-enforcer-plugin</artifactId>
-          <version>3.7.0</version>
+          <version>3.8.0</version>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
